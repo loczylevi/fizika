@@ -74,3 +74,59 @@ F = 10 N nagyságú erővel. Mekkora gyorsulással mozog a tégla, ha a csúszá
 együttható az asztal és a tégla között µ = 0,3?
 
 Egy $\alpha = 30-os hajlásszögű lejtőre helyezzük ugyanezt a 2kg-os téglát mu = 0,3. Mekkora gyorsulással indul el lefelé, ha magára hagyjuk?
+
+
+
+```yaml
+version: '3'
+
+services:
+  websrv:
+    image: nginx
+    networks:
+      - internal
+    volumes:
+      - ./webroot:/usr/share/nginx/html
+
+  db:
+    image: mariadb
+    restart: always
+    environment:
+      - MARIADB_ROOT_PASSWORD=${MY_PASSWORD}
+    networks:
+      - internal
+
+  adminer:
+    image: adminer
+    restart: always
+    networks:
+      - internal
+
+  terminal:
+    image: wettyoss/wetty
+    ports:
+      - "3000:3000"
+    environment:
+      - REMOTE_SSH_SERVER=127.0.0.1
+    networks:
+      - internal
+
+  traefik:
+    image: "traefik:v2.9"
+    container_name: "traefik"
+    command:
+      - "--api.insecure=true"
+      - "--providers.docker=true"
+    ports:
+      - "80:80"
+      - "8080:8080"
+    volumes:
+      - "/var/run/docker.sock:/var/run/docker.sock:ro"
+    networks:
+      - "bridge"
+      - "internal"
+
+networks:
+  bridge:
+  internal:
+```
